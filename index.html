@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Prompt Ladder — Junior Edition | CyberplexAI</title>
+  <meta name="description" content="Climb from Beginner to Boss — Learn to talk to AI like a pro! An interactive adventure by CyberplexAI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --c-primary: #2d3a8c;
+      --c-primary-light: #4a5bbf;
+      --c-accent: #ff6b2b;
+      --c-accent-hover: #e05a1f;
+      --c-surface: #ffffff;
+      --c-surface-alt: #f0f4ff;
+      --c-surface-warm: #fafaff;
+      --c-text: #2c2c3a;
+      --c-text-light: #6b6b80;
+      --c-text-on-primary: #ffffff;
+      --c-border: #dde0f0;
+      --c-success: #22b573;
+      --c-error: #e04545;
+      --c-progress-bg: #dde0f0;
+      --c-forge: #ff6b2b;
+      --c-forge-dark: #cc5520;
+      --c-metal: #8a9bb0;
+      --c-fun-purple: #8b5cf6;
+      --c-fun-teal: #14b8a6;
+      --c-fun-pink: #ec4899;
+      --c-fun-yellow: #f59e0b;
+      --f-heading: 'Baloo 2', 'Trebuchet MS', sans-serif;
+      --f-body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+      --f-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    .course-shell {
+      display: flex; min-height: 100vh;
+      background: var(--c-surface-warm);
+      font-family: var(--f-body);
+      color: var(--c-text); line-height: 1.7;
+    }
+
+    /* ---- SIDEBAR ---- */
+    .sidebar {
+      position: fixed; top: 0; left: 0;
+      width: 280px; height: 100vh;
+      background: linear-gradient(180deg, var(--c-primary) 0%, #1e2870 100%);
+      color: var(--c-text-on-primary);
+      display: flex; flex-direction: column;
+      z-index: 100;
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.collapsed { transform: translateX(-280px); }
+    .sidebar-header {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-brand {
+      font-family: var(--f-heading); font-size: 13px;
+      letter-spacing: 0.03em; opacity: 0.6; margin-bottom: 14px;
+    }
+    .sidebar-course-title {
+      font-family: var(--f-heading); font-size: 20px;
+      line-height: 1.3; margin-bottom: 8px;
+    }
+    .sidebar-meta {
+      font-size: 13px; opacity: 0.5;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+    .sidebar-nav::-webkit-scrollbar { width: 3px; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 24px; cursor: pointer;
+      transition: all 0.2s ease;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.06); }
+    .nav-item.active {
+      background: rgba(255,255,255,0.1);
+      border-left-color: var(--c-forge);
+    }
+    .nav-item.completed .nav-icon-wrap { background: var(--c-success); }
+    .nav-item.locked { cursor: default; opacity: 0.35; }
+    .nav-item.locked:hover { background: transparent; }
+    .nav-icon-wrap {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0; transition: all 0.3s ease;
+    }
+    .nav-item.active .nav-icon-wrap {
+      background: rgba(255,107,43,0.3);
+      box-shadow: 0 0 0 3px rgba(255,107,43,0.15);
+    }
+    .nav-label { font-size: 14px; font-weight: 600; line-height: 1.35; opacity: 0.8; }
+    .nav-item.active .nav-label { opacity: 1; font-weight: 700; }
+    .sidebar-footer {
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 13px; opacity: 0.5; font-weight: 600;
+    }
+    .sidebar-progress-bar {
+      height: 6px; background: rgba(255,255,255,0.12);
+      margin-bottom: 10px; border-radius: 6px; overflow: hidden;
+    }
+    .sidebar-progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--c-forge), var(--c-fun-yellow));
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 6px;
+    }
+
+    /* ---- TOGGLE ---- */
+    .sidebar-toggle {
+      position: fixed; top: 18px; left: 280px; z-index: 101;
+      width: 36px; height: 36px; border-radius: 0 10px 10px 0;
+      background: var(--c-primary); color: var(--c-text-on-primary);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.15);
+    }
+    .sidebar-toggle.shifted { left: 0; }
+
+    /* ---- MAIN ---- */
+    .main-content {
+      flex: 1; margin-left: 280px;
+      transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .main-content.expanded { margin-left: 0; }
+
+    /* ---- TOP PROGRESS ---- */
+    .top-progress {
+      position: fixed; top: 0; right: 0; left: 280px;
+      height: 5px; background: var(--c-progress-bg); z-index: 90;
+      transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .top-progress.expanded { left: 0; }
+    .top-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--c-forge), var(--c-fun-yellow), var(--c-fun-teal));
+      transition: width 0.3s ease;
+    }
+
+    /* ---- HERO ---- */
+    .course-hero {
+      background: linear-gradient(135deg, #1a1a40 0%, var(--c-primary) 40%, var(--c-primary-light) 100%);
+      color: var(--c-text-on-primary);
+      padding: 70px 60px 80px;
+      position: relative; overflow: hidden;
+    }
+    .course-hero::before {
+      content: ''; position: absolute;
+      top: -80px; right: -80px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,107,43,0.2) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .course-hero::after {
+      content: ''; position: absolute;
+      bottom: -60px; left: 30%;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .hero-glow {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 80px;
+      background: linear-gradient(to top, var(--c-surface-warm), transparent);
+      z-index: 2;
+    }
+    .hero-inner { position: relative; z-index: 3; }
+    .hero-icon { font-size: 56px; margin-bottom: 16px; animation: heroFloat 3s ease-in-out infinite; }
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .hero-eyebrow {
+      font-family: var(--f-mono); font-size: 12px;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      opacity: 0.6; margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--f-heading);
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.2; margin-bottom: 14px; max-width: 600px;
+    }
+    .hero-subtitle {
+      font-size: 18px; opacity: 0.8; max-width: 520px;
+      line-height: 1.65; margin-bottom: 24px; font-weight: 500;
+    }
+    .hero-meta-row { display: flex; gap: 20px; font-size: 14px; opacity: 0.65; font-weight: 600; }
+    .hero-meta-item { display: flex; align-items: center; gap: 6px; }
+
+    /* ---- LESSONS ---- */
+    .lesson-section { padding: 0 0 20px; }
+    .lesson-section.lesson-enter { animation: lessonFadeIn 0.6s ease both; }
+    @keyframes lessonFadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .lesson-header { padding: 50px 60px 30px; }
+    .lesson-number {
+      font-family: var(--f-mono); font-size: 12px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--c-forge); margin-bottom: 8px; font-weight: 600;
+    }
+    .lesson-title {
+      font-family: var(--f-heading);
+      font-size: clamp(26px, 3vw, 36px);
+      color: var(--c-primary); line-height: 1.2;
+    }
+    .lesson-divider {
+      width: 50px; height: 4px; background: linear-gradient(90deg, var(--c-forge), var(--c-fun-yellow));
+      margin-top: 14px; border-radius: 4px;
+    }
+
+    /* ---- BLOCKS ---- */
+    .block-container {
+      max-width: 760px; margin: 0 auto;
+      padding: 0 60px 36px;
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .block-container.visible { opacity: 1; transform: translateY(0); }
+
+    .block-text h3 {
+      font-family: var(--f-heading); font-size: 24px;
+      color: var(--c-primary); margin-bottom: 12px; line-height: 1.3;
+    }
+    .block-text p { font-size: 17px; line-height: 1.8; color: var(--c-text); }
+
+    .block-callout {
+      background: var(--c-surface); border-radius: 14px;
+      padding: 26px 28px; border-left: 5px solid var(--c-accent);
+      box-shadow: 0 2px 16px rgba(45,58,140,0.06);
+    }
+    .block-callout.style-framework {
+      border-left-color: var(--c-fun-purple);
+      background: linear-gradient(135deg, #f8f5ff, #f0ecff);
+    }
+    .block-callout.style-action {
+      border-left-color: var(--c-forge);
+      background: linear-gradient(135deg, #fff8f4, #fff0e8);
+    }
+    .block-callout.style-fun {
+      border-left-color: var(--c-fun-teal);
+      background: linear-gradient(135deg, #f0fdf9, #e8faf5);
+    }
+    .callout-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .callout-icon { font-size: 24px; }
+    .callout-heading { font-family: var(--f-heading); font-size: 18px; color: var(--c-primary); }
+    .callout-body { font-size: 16px; line-height: 1.75; color: var(--c-text); }
+
+    .block-numbered h3 {
+      font-family: var(--f-heading); font-size: 22px;
+      color: var(--c-primary); margin-bottom: 24px;
+    }
+    .numbered-item { display: flex; gap: 18px; margin-bottom: 22px; align-items: flex-start; }
+    .numbered-circle {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--c-primary), var(--c-fun-purple));
+      color: var(--c-text-on-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f-heading); font-size: 20px; flex-shrink: 0;
+    }
+    .numbered-content { flex: 1; padding-top: 2px; }
+    .numbered-content h4 {
+      font-family: var(--f-heading); font-size: 17px;
+      color: var(--c-primary); margin-bottom: 4px;
+    }
+    .numbered-content p { font-size: 15px; line-height: 1.75; color: var(--c-text-light); }
+
+    .block-cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;
+    }
+    .content-card {
+      background: var(--c-surface); border-radius: 14px;
+      padding: 24px; border: 2px solid var(--c-border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      transition: all 0.3s ease; display: flex; flex-direction: column;
+    }
+    .content-card:hover {
+      transform: translateY(-4px) rotate(-0.5deg);
+      box-shadow: 0 8px 28px rgba(45,58,140,0.1);
+      border-color: var(--c-forge);
+    }
+    .card-icon { font-size: 32px; margin-bottom: 12px; }
+    .card-title { font-family: var(--f-heading); font-size: 17px; color: var(--c-primary); margin-bottom: 8px; }
+    .card-body { font-size: 15px; line-height: 1.7; color: var(--c-text-light); flex: 1; }
+
+    /* ---- LEVEL BADGE ---- */
+    .level-badge {
+      display: flex; align-items: center; gap: 20px;
+      padding: 22px 26px; border-radius: 16px;
+      background: var(--c-surface); border: 3px solid var(--c-border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    .level-number {
+      width: 60px; height: 60px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f-heading); font-size: 30px;
+      color: white; font-weight: 700; flex-shrink: 0;
+    }
+    .level-info { flex: 1; }
+    .level-tag {
+      font-family: var(--f-mono); font-size: 11px;
+      letter-spacing: 0.15em; font-weight: 600; margin-bottom: 4px;
+    }
+    .level-desc { font-size: 16px; color: var(--c-text-light); line-height: 1.55; }
+
+    /* ---- PROMPT DISPLAY ---- */
+    .prompt-display {
+      background: #1e1e2e; border-radius: 14px;
+      padding: 24px 28px; position: relative; overflow: hidden;
+    }
+    .prompt-display.caveman { border-left: 5px solid #8a9bb0; }
+    .prompt-display.structured { border-left: 5px solid var(--c-success); }
+    .prompt-display.strategic { border-left: 5px solid var(--c-fun-purple); }
+    .prompt-label {
+      font-family: var(--f-mono); font-size: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.4); margin-bottom: 12px;
+    }
+    .prompt-text {
+      font-family: var(--f-mono); font-size: 14px;
+      line-height: 1.75; color: #e8e8f0; white-space: pre-wrap;
+    }
+    .prompt-copy-btn {
+      position: absolute; top: 12px; right: 12px;
+      padding: 6px 14px; border-radius: 8px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.6); font-family: var(--f-mono);
+      font-size: 11px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .prompt-copy-btn:hover {
+      background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9);
+    }
+
+    /* ---- TASK FRAMEWORK ---- */
+    .task-framework {
+      background: var(--c-surface); border-radius: 16px;
+      padding: 32px; border: 3px solid var(--c-primary);
+      box-shadow: 0 4px 24px rgba(45,58,140,0.1);
+    }
+    .task-title {
+      font-family: var(--f-heading); font-size: 26px;
+      color: var(--c-primary); margin-bottom: 8px; text-align: center;
+    }
+    .task-subtitle {
+      font-size: 15px; color: var(--c-text-light); text-align: center;
+      margin-bottom: 24px; line-height: 1.6;
+    }
+    .task-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .task-letter {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 18px; border-radius: 12px;
+      background: var(--c-surface-alt); border: 2px solid var(--c-border);
+      transition: all 0.25s ease;
+    }
+    .task-letter:hover {
+      border-color: var(--c-forge); transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .task-letter-char {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--c-primary); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f-heading); font-size: 24px; flex-shrink: 0;
+    }
+    .task-letter-content h4 {
+      font-family: var(--f-heading);
+      font-size: 16px; color: var(--c-primary); margin-bottom: 4px;
+    }
+    .task-letter-content p { font-size: 14px; color: var(--c-text-light); line-height: 1.6; }
+
+    /* ---- LADDER VISUAL ---- */
+    .ladder-visual {
+      background: linear-gradient(135deg, #1a1a40, var(--c-primary));
+      border-radius: 16px; padding: 32px; color: white;
+      position: relative; overflow: hidden;
+    }
+    .ladder-visual::before {
+      content: ''; position: absolute;
+      top: -50px; right: -50px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(255,107,43,0.2) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .ladder-title {
+      font-family: var(--f-heading); font-size: 22px;
+      margin-bottom: 20px; text-align: center;
+      position: relative; z-index: 1;
+    }
+    .ladder-levels {
+      display: flex; flex-direction: column; gap: 8px;
+      position: relative; z-index: 1;
+    }
+    .ladder-level {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px; border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.3s ease;
+    }
+    .ladder-level:hover {
+      background: rgba(255,255,255,0.1); transform: translateX(4px);
+    }
+    .ladder-num {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f-heading); font-size: 18px; flex-shrink: 0;
+    }
+    .ladder-level-info { flex: 1; }
+    .ladder-level-name { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+    .ladder-level-desc { font-size: 13px; opacity: 0.6; }
+
+    /* ---- EXERCISE GATE ---- */
+    .exercise-gate {
+      background: var(--c-surface); border-radius: 16px;
+      padding: 30px; border: 3px solid var(--c-forge);
+      box-shadow: 0 4px 24px rgba(255,107,43,0.1);
+      position: relative;
+    }
+    .exercise-gate::before {
+      content: '🔒'; position: absolute; top: -14px; right: 20px;
+      background: var(--c-surface-warm); padding: 0 8px; font-size: 20px;
+    }
+    .exercise-gate.completed::before { content: '✅'; }
+    .exercise-gate.completed { border-color: var(--c-success); }
+    .gate-instruction {
+      font-family: var(--f-heading); font-size: 17px;
+      color: var(--c-primary); margin-bottom: 20px; line-height: 1.5;
+    }
+    .gate-textarea {
+      width: 100%; min-height: 140px; padding: 18px;
+      border: 3px solid var(--c-border); border-radius: 12px;
+      font-family: var(--f-mono); font-size: 14px;
+      line-height: 1.7; color: var(--c-text);
+      background: var(--c-surface-alt); resize: vertical;
+      transition: border-color 0.2s ease; margin-bottom: 12px;
+    }
+    .gate-textarea:focus { outline: none; border-color: var(--c-forge); background: white; }
+    .gate-textarea::placeholder { color: var(--c-text-light); opacity: 0.6; }
+    .gate-char-count {
+      font-family: var(--f-mono); font-size: 12px;
+      color: var(--c-text-light); text-align: right; margin-bottom: 16px;
+    }
+    .gate-char-count.short { color: var(--c-error); }
+    .gate-submit-row { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+    .gate-submit-btn {
+      padding: 14px 28px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--c-forge), var(--c-forge-dark));
+      color: white; border: none; font-family: var(--f-heading);
+      font-size: 16px; cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 14px rgba(255,107,43,0.25);
+    }
+    .gate-submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255,107,43,0.35);
+    }
+    .gate-submit-btn:disabled {
+      opacity: 0.4; cursor: default; transform: none; box-shadow: none;
+    }
+
+    /* Submitted prompt display */
+    .gate-submitted-prompt {
+      background: #1e1e2e; border-radius: 14px;
+      padding: 24px 28px; position: relative;
+      overflow: hidden; margin-bottom: 20px;
+      border-left: 5px solid var(--c-forge);
+      animation: fadeSlideIn 0.4s ease;
+    }
+    .gate-submitted-label {
+      font-family: var(--f-mono); font-size: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.4); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .gate-submitted-label .label-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--c-forge); display: inline-block;
+    }
+    .gate-submitted-text {
+      font-family: var(--f-mono); font-size: 14px;
+      line-height: 1.75; color: #e8e8f0; white-space: pre-wrap;
+    }
+    .gate-submitted-copy {
+      position: absolute; top: 12px; right: 12px;
+      padding: 6px 14px; border-radius: 8px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.6); font-family: var(--f-mono);
+      font-size: 11px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .gate-submitted-copy:hover {
+      background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9);
+    }
+    .gate-copy-nudge {
+      text-align: center; padding: 10px;
+      font-family: var(--f-body); font-size: 14px;
+      color: var(--c-forge); font-weight: 600; margin-bottom: 16px;
+      animation: fadeSlideIn 0.5s ease 0.3s both;
+    }
+
+    /* Previous prompt reference block */
+    .previous-prompt-block {
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .previous-prompt-header {
+      background: var(--c-surface-alt);
+      padding: 14px 24px;
+      display: flex; align-items: center; gap: 10px;
+      border: 2px solid var(--c-border);
+      border-bottom: none;
+      border-radius: 16px 16px 0 0;
+    }
+    .previous-prompt-header-icon { font-size: 16px; }
+    .previous-prompt-header-text {
+      font-family: var(--f-heading); font-size: 13px;
+      color: var(--c-text-light); font-weight: 600;
+    }
+    .previous-prompt-body {
+      background: #1e1e2e; padding: 24px 28px;
+      border-radius: 0 0 16px 16px; position: relative;
+    }
+    .previous-prompt-body .prompt-text {
+      font-family: var(--f-mono); font-size: 14px;
+      line-height: 1.75; color: #e8e8f0; white-space: pre-wrap;
+    }
+    .previous-prompt-body .prompt-copy-btn {
+      position: absolute; top: 12px; right: 12px;
+      padding: 6px 14px; border-radius: 8px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.6); font-family: var(--f-mono);
+      font-size: 11px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .previous-prompt-body .prompt-copy-btn:hover {
+      background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9);
+    }
+    .previous-prompt-empty {
+      padding: 20px 24px;
+      background: var(--c-surface-alt);
+      border-radius: 0 0 16px 16px;
+      font-size: 14px; color: var(--c-text-light);
+      font-style: italic; text-align: center;
+      border: 2px solid var(--c-border); border-top: none;
+    }
+
+    /* Gate questions */
+    .gate-question {
+      margin-bottom: 20px; padding: 20px;
+      background: var(--c-surface-alt); border-radius: 12px;
+      border: 2px solid var(--c-border);
+    }
+    .gate-q-text { font-size: 16px; font-weight: 700; color: var(--c-primary); margin-bottom: 14px; font-family: var(--f-heading); }
+    .gate-options { display: flex; flex-direction: column; gap: 8px; }
+    .gate-option {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 18px; background: white;
+      border: 2px solid var(--c-border); border-radius: 10px;
+      cursor: pointer; font-size: 15px; color: var(--c-text);
+      transition: all 0.2s ease; text-align: left;
+      width: 100%; font-family: var(--f-body); font-weight: 500;
+    }
+    .gate-option:hover:not(.selected) { border-color: var(--c-forge); background: #fff8f4; }
+    .gate-option.selected {
+      border-color: var(--c-forge);
+      background: linear-gradient(135deg, #fff8f4, #fef0e8);
+    }
+    .gate-option-dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--c-border); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .gate-option.selected .gate-option-dot {
+      border-color: var(--c-forge); background: var(--c-forge);
+    }
+    .gate-option.selected .gate-option-dot::after {
+      content: ''; width: 8px; height: 8px;
+      border-radius: 50%; background: white;
+    }
+    .gate-insight {
+      margin-top: 12px; padding: 16px 20px;
+      background: linear-gradient(135deg, #fff8f4, #fef0e8);
+      border-left: 4px solid var(--c-forge);
+      border-radius: 0 12px 12px 0;
+      font-size: 15px; line-height: 1.7; color: var(--c-text);
+      animation: fadeSlideIn 0.3s ease;
+    }
+    .gate-completion {
+      margin-top: 20px; padding: 20px 24px;
+      background: linear-gradient(135deg, #edfff5, #e0fae8);
+      border-radius: 12px; border-left: 5px solid var(--c-success);
+      font-size: 16px; font-weight: 700; color: #1a6b3a;
+      display: flex; align-items: center; gap: 10px;
+      animation: fadeSlideIn 0.4s ease;
+      font-family: var(--f-heading);
+    }
+
+    /* ---- CONTINUE ---- */
+    .lesson-continue-wrapper {
+      max-width: 760px; margin: 0 auto;
+      padding: 20px 60px 0; text-align: center;
+    }
+    .lesson-continue-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 16px 36px;
+      background: linear-gradient(135deg, var(--c-forge), var(--c-forge-dark));
+      color: white; border: none; border-radius: 14px;
+      font-family: var(--f-heading); font-size: 16px;
+      cursor: pointer; transition: all 0.25s ease;
+      box-shadow: 0 4px 14px rgba(255,107,43,0.3);
+    }
+    .lesson-continue-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255,107,43,0.4);
+    }
+    .lesson-continue-btn:disabled {
+      opacity: 0.35; cursor: default; transform: none;
+      box-shadow: none; background: var(--c-metal);
+    }
+    .continue-arrow { font-size: 18px; transition: transform 0.2s ease; }
+    .lesson-continue-btn:hover:not(:disabled) .continue-arrow { transform: translateX(4px); }
+    .lesson-continue-finish {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 32px; background: var(--c-surface);
+      border: 3px solid var(--c-success); color: var(--c-success);
+      border-radius: 14px; font-family: var(--f-heading);
+      font-size: 16px; cursor: pointer;
+    }
+    .lesson-end-divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--c-border), transparent);
+      margin-top: 48px;
+    }
+    .gate-locked-msg {
+      text-align: center; padding: 14px;
+      font-family: var(--f-body); font-size: 14px;
+      color: var(--c-text-light); opacity: 0.7; margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* ---- COMPLETE ---- */
+    .course-complete {
+      text-align: center; padding: 70px 40px 80px;
+      max-width: 560px; margin: 0 auto;
+    }
+    .complete-icon {
+      font-size: 64px; margin-bottom: 20px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .complete-heading { font-family: var(--f-heading); font-size: 34px; color: var(--c-primary); margin-bottom: 12px; }
+    .complete-text { font-size: 17px; color: var(--c-text-light); line-height: 1.8; }
+
+    /* ---- NAME COLLECTOR ---- */
+    .name-collector {
+      background: var(--c-surface); border-radius: 16px;
+      padding: 30px 32px; text-align: center;
+      border: 3px solid var(--c-fun-purple);
+      box-shadow: 0 4px 24px rgba(139,92,246,0.1);
+      position: relative; overflow: hidden;
+    }
+    .name-collector::before {
+      content: ''; position: absolute; top: -40px; right: -40px;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .name-collector-inner { position: relative; z-index: 2; }
+    .name-collector-icon { font-size: 40px; margin-bottom: 10px; }
+    .name-collector-heading {
+      font-family: var(--f-heading); font-size: 22px;
+      color: var(--c-primary); margin-bottom: 8px;
+    }
+    .name-collector-desc {
+      font-size: 15px; color: var(--c-text-light);
+      margin-bottom: 20px; line-height: 1.6;
+    }
+    .name-collector-input-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .name-collector-input {
+      font-family: var(--f-heading); font-size: 22px;
+      color: var(--c-primary); text-align: center;
+      border: 3px solid var(--c-border); border-radius: 12px;
+      background: var(--c-surface-alt); outline: none;
+      padding: 12px 20px; width: 260px;
+      transition: all 0.25s ease;
+    }
+    .name-collector-input:focus {
+      border-color: var(--c-fun-purple);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(139,92,246,0.1);
+    }
+    .name-collector-input::placeholder {
+      color: #bbb; font-style: italic; font-size: 18px;
+    }
+    .name-collector-saved {
+      margin-top: 14px; padding: 10px 20px;
+      background: linear-gradient(135deg, #edfff5, #e0fae8);
+      border-radius: 10px; display: inline-flex;
+      align-items: center; gap: 8px;
+      font-family: var(--f-heading); font-size: 15px;
+      color: #1a6b3a; animation: fadeSlideIn 0.3s ease;
+    }
+
+    /* ---- CERTIFICATE ---- */
+    .certificate-wrapper {
+      max-width: 720px; margin: 0 auto; padding: 0 40px 80px;
+      animation: certReveal 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s both;
+    }
+    @keyframes certReveal {
+      from { opacity: 0; transform: scale(0.8) translateY(30px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .certificate {
+      position: relative;
+      background: linear-gradient(145deg, #fffdf8 0%, #fff9f0 50%, #fffdf8 100%);
+      border: 3px solid #d4a853;
+      border-radius: 20px;
+      padding: 50px 44px 44px;
+      box-shadow:
+        0 0 0 6px #fffdf8,
+        0 0 0 9px #d4a853,
+        0 0 0 15px rgba(212,168,83,0.08),
+        0 20px 60px rgba(0,0,0,0.12);
+      text-align: center;
+      overflow: hidden;
+    }
+    .certificate::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(212,168,83,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 90% 90%, rgba(139,92,246,0.05) 0%, transparent 50%),
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 30px,
+          rgba(212,168,83,0.015) 30px,
+          rgba(212,168,83,0.015) 31px
+        );
+      pointer-events: none;
+    }
+    .cert-corner {
+      position: absolute; width: 60px; height: 60px;
+      opacity: 0.15;
+    }
+    .cert-corner svg { width: 100%; height: 100%; }
+    .cert-corner-tl { top: 12px; left: 12px; }
+    .cert-corner-tr { top: 12px; right: 12px; transform: scaleX(-1); }
+    .cert-corner-bl { bottom: 12px; left: 12px; transform: scaleY(-1); }
+    .cert-corner-br { bottom: 12px; right: 12px; transform: scale(-1); }
+
+    .cert-inner { position: relative; z-index: 2; }
+
+    .cert-brand {
+      font-family: var(--f-mono); font-size: 10px;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: #b89640; margin-bottom: 20px;
+    }
+    .cert-header-text {
+      font-family: var(--f-heading); font-size: 14px;
+      color: #8a7040; letter-spacing: 0.12em;
+      text-transform: uppercase; margin-bottom: 6px;
+    }
+    .cert-title {
+      font-family: var(--f-heading);
+      font-size: 32px; color: var(--c-primary);
+      margin-bottom: 4px; line-height: 1.2;
+    }
+    .cert-course-name {
+      font-family: var(--f-heading);
+      font-size: 20px; color: var(--c-forge);
+      margin-bottom: 28px;
+    }
+
+    /* AI Boss Badge */
+    .cert-badge-area {
+      display: flex; justify-content: center;
+      margin-bottom: 28px;
+    }
+    .ai-boss-badge {
+      position: relative; width: 180px; height: 180px;
+      animation: badgeSpin 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.6s both;
+    }
+    @keyframes badgeSpin {
+      from { opacity: 0; transform: scale(0) rotate(-180deg); }
+      70% { transform: scale(1.1) rotate(10deg); }
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .badge-glow {
+      position: absolute; top: -20px; left: -20px; right: -20px; bottom: -20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,107,43,0.15) 0%, transparent 70%);
+      animation: glowPulse 2s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+
+    .cert-name-label {
+      font-family: var(--f-mono); font-size: 10px;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: #b89640; margin-bottom: 8px;
+    }
+    .cert-name-input {
+      font-family: var(--f-heading); font-size: 28px;
+      color: var(--c-primary); text-align: center;
+      border: none; border-bottom: 2px dashed #d4a853;
+      background: transparent; outline: none;
+      padding: 4px 12px; width: 100%; max-width: 360px;
+      margin-bottom: 6px;
+    }
+    .cert-name-input::placeholder {
+      color: #ccc; font-style: italic; font-size: 20px;
+    }
+    .cert-name-input:focus {
+      border-bottom-color: var(--c-forge);
+      border-bottom-style: solid;
+    }
+    .cert-name-hint {
+      font-size: 12px; color: #bbb; margin-bottom: 24px;
+      font-style: italic;
+    }
+
+    .cert-date {
+      font-family: var(--f-mono); font-size: 12px;
+      color: #999; margin-bottom: 20px;
+    }
+
+    .cert-skills-row {
+      display: flex; justify-content: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 28px;
+    }
+    .cert-skill-chip {
+      padding: 6px 14px; border-radius: 20px;
+      font-family: var(--f-mono); font-size: 11px;
+      font-weight: 600; letter-spacing: 0.03em;
+    }
+
+    .cert-footer {
+      display: flex; justify-content: space-between;
+      align-items: flex-end; padding-top: 20px;
+      border-top: 1px solid rgba(212,168,83,0.2);
+    }
+    .cert-footer-col { text-align: center; flex: 1; }
+    .cert-sig-line {
+      width: 120px; height: 1px;
+      background: #d4a853; margin: 0 auto 6px;
+    }
+    .cert-sig-label {
+      font-family: var(--f-mono); font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: #b89640;
+    }
+    .cert-sig-value {
+      font-family: var(--f-heading); font-size: 13px;
+      color: var(--c-text-light);
+    }
+
+    .cert-download-row {
+      text-align: center; margin-top: 24px;
+    }
+    .cert-download-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 32px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--c-primary), var(--c-fun-purple));
+      color: white; border: none; font-family: var(--f-heading);
+      font-size: 16px; cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 16px rgba(45,58,140,0.25);
+    }
+    .cert-download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(45,58,140,0.35);
+    }
+    .cert-confetti {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none; z-index: 9999;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute; top: -20px;
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    @media (max-width: 900px) {
+      .certificate-wrapper { padding: 0 16px 60px; }
+      .certificate { padding: 36px 24px 32px; }
+      .cert-title { font-size: 24px; }
+      .cert-name-input { font-size: 22px; }
+      .cert-footer { flex-direction: column; gap: 16px; }
+    }
+
+    /* ---- ANIMATIONS ---- */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0); }
+      80% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-280px); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-toggle { left: 0 !important; }
+      .sidebar-toggle.sidebar-open { left: 280px !important; }
+      .main-content { margin-left: 0 !important; }
+      .top-progress { left: 0 !important; }
+      .course-hero { padding: 50px 24px 60px; }
+      .lesson-header { padding: 40px 24px 24px; }
+      .block-container { padding: 0 24px 28px; }
+      .hero-title { font-size: 28px; }
+      .task-grid { grid-template-columns: 1fr; }
+      .lesson-continue-wrapper { padding: 20px 24px 0; }
+    }
+    @media (max-width: 600px) {
+      .block-cards { grid-template-columns: 1fr; }
+      .hero-meta-row { flex-direction: column; gap: 8px; }
+    }
+    @media print {
+      .sidebar, .sidebar-toggle, .top-progress, .course-hero,
+      .lesson-section, .course-complete, .cert-download-row,
+      .cert-confetti, .badge-glow { display: none !important; }
+      .main-content { margin-left: 0 !important; }
+      .certificate-wrapper {
+        padding: 0; margin: 0 auto;
+        animation: none !important;
+        max-width: 100%;
+      }
+      .certificate {
+        box-shadow: none;
+        border: 3px solid #d4a853;
+        page-break-inside: avoid;
+        padding: 40px;
+      }
+      .ai-boss-badge { animation: none !important; }
+      body { background: white; }
+      .course-shell { min-height: auto; background: white; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    // ============================================================
+    // COURSE CONTENT — 6th Grade / Complete Novice Edition
+    // ============================================================
+    const COURSE = {
+      title: "The Prompt Ladder",
+      subtitle: "Climb from Beginner to Boss — Learn to talk to AI like a pro!",
+      author: "CyberplexAI",
+      estimatedTime: "30 min",
+      lessons: [
+        {
+          id: "intro",
+          title: "Welcome, Future AI Pro!",
+          icon: "🚀",
+          blocks: [
+            {
+              type: "text",
+              content: {
+                heading: "What Is This All About?",
+                body: "You know how some people are really good at asking for directions, and they always end up exactly where they want to go? And other people just say \"take me somewhere cool\" and end up lost? Talking to AI works the same way. The better your instructions, the better AI helps you. In this activity, you're going to learn HOW to give great instructions to AI — step by step, by actually doing it yourself.",
+              },
+            },
+            {
+              type: "callout",
+              content: {
+                icon: "🎮",
+                style: "fun",
+                heading: "Think of It Like a Video Game",
+                body: "You'll start at Level 1 (total beginner) and climb all the way to Level 5 (AI boss). Each level teaches you one new skill. You can't skip ahead — you have to beat each level to unlock the next one. Ready?",
+              },
+            },
+            {
+              type: "callout",
+              content: {
+                icon: "🤔",
+                style: "framework",
+                heading: "Wait — What Even IS AI?",
+                body: "AI (Artificial Intelligence) is a computer program that can read what you type, understand it, and write back to you — kind of like texting a really smart helper. Tools like ChatGPT and Claude are AIs you can have a conversation with. You type a message (called a \"prompt\"), and the AI gives you an answer. The trick is: the AI can only be as helpful as your message is clear!",
+              },
+            },
+            {
+              type: "ladder-visual",
+              content: {},
+            },
+            {
+              type: "name-collector",
+              content: {},
+            },
+            {
+              type: "text",
+              content: {
+                body: "By the end, you'll understand something most adults haven't figured out yet: the secret to getting amazing results from AI isn't magic — it's just being really clear about what you want. Let's go! 🎯",
+              },
+            },
+          ],
+        },
+        {
+          id: "phase-1",
+          title: "Level 1 — The Lazy Prompt",
+          icon: "😴",
+          blocks: [
+            {
+              type: "level-badge",
+              content: { level: 1, label: "BEGINNER", color: "#8a9bb0", description: "The way most people talk to AI. Vague and hoping for the best!" },
+            },
+            {
+              type: "text",
+              content: {
+                heading: "Let's Start With a Bad Prompt (On Purpose!)",
+                body: "When most people use AI for the first time, they type something super short and vague — like asking a question in class without raising your hand or giving any context. Let's see what happens when we do that.",
+              },
+            },
+            {
+              type: "callout",
+              content: { icon: "👉", style: "action", heading: "Your Mission", body: "Open an AI tool (like ChatGPT at chat.openai.com or Claude at claude.ai). Type this EXACT prompt — don't change anything, don't add anything. Just copy it, paste it, and hit Enter:" },
+            },
+            {
+              type: "prompt-display",
+              content: { prompt: "Help me with my homework.", style: "caveman" },
+            },
+            {
+              type: "text",
+              content: { body: "Seriously — just those five words. Don't try to make it better. We WANT to see what happens with a lazy prompt. Go do it now, then come back!" },
+            },
+            {
+              type: "exercise-gate",
+              content: {
+                id: "caveman-done",
+                instruction: "Done? Great! Now let's talk about what happened:",
+                questions: [
+                  {
+                    question: "What did the AI do when you asked for help with homework?",
+                    options: [
+                      "It asked ME a bunch of questions first",
+                      "It gave a long, confusing answer about everything",
+                      "It gave an answer, but not about MY homework",
+                      "It gave a short, kind of useless response",
+                    ],
+                    insight: {
+                      0: "Exactly! The AI had to ask you questions because your prompt didn't tell it ANYTHING useful. It doesn't know what subject, what grade, or what assignment. It's like walking into a restaurant and saying \"give me food\" — the waiter HAS to ask you what kind!",
+                      1: "Right! Without knowing what subject or topic you need help with, the AI just guessed and tried to cover everything. It's like asking someone \"tell me about animals\" — where do they even start?!",
+                      2: "Makes sense! The AI doesn't know what YOUR homework is. It took a guess, and it probably guessed wrong. It's not the AI's fault — you didn't give it any clues!",
+                      3: "That happens a lot with vague prompts. The AI can tell you need help but doesn't know HOW to help, so it gives you something generic — like a shrug in text form. 🤷",
+                    },
+                  },
+                  {
+                    question: "Could you actually USE what the AI gave you to do your homework?",
+                    options: ["Nope, not at all", "Kind of, but I'd need to do a lot more work", "Actually yes, it was pretty helpful"],
+                    insight: {
+                      0: "That's the point! A lazy prompt gives you a lazy answer. The AI isn't being dumb — it just doesn't have enough information to help you. Think of it this way: you gave it 5 words, and it did its best with just 5 words of info. Not great!",
+                      1: "So the AI did SOME of the work, but not the work YOU needed. That's because it was guessing. In the next levels, we'll show you how to stop the AI from guessing and start getting it to give you exactly what you need.",
+                      2: "Hmm, lucky! But could you rely on that every time? Probably not. The AI got lucky guessing what you meant. In the next levels, you'll learn how to get helpful answers EVERY time, not just sometimes.",
+                    },
+                  },
+                ],
+                completionMessage: "Nice work, {NAME}! You just learned your first big AI lesson: vague questions = vague answers. Now you know — let's fix that! 💪",
+              },
+            },
+          ],
+        },
+        {
+          id: "phase-2",
+          title: "Level 2 — Add Some Details",
+          icon: "📝",
+          blocks: [
+            {
+              type: "level-badge",
+              content: { level: 2, label: "DETAILS", color: "#e8913a", description: "More info = better answers. But is that the whole story?" },
+            },
+            {
+              type: "text",
+              content: {
+                heading: "OK, Let's Actually Tell the AI What We Need",
+                body: "You just saw that \"help me with my homework\" doesn't work. So what do most people do next? They add more details! That seems smart, right? Let's find out if just adding details is enough.",
+              },
+            },
+            {
+              type: "callout",
+              content: { icon: "👉", style: "action", heading: "Your Mission", body: "Rewrite your prompt. This time, actually explain what you need help with. Think about: What subject is it? What's the assignment? What part is confusing you? Write it the way you'd explain it to a friend who's good at that subject." },
+            },
+            {
+              type: "exercise-gate",
+              content: {
+                id: "detail-attempt",
+                instruction: "Write your new, improved prompt in the box below. Then go paste it into your AI tool and run it!",
+                freeText: true,
+                placeholder: "Example: I need help with my science homework about the water cycle. I have to explain how evaporation works in my own words, and I'm confused about the difference between evaporation and boiling. Can you explain it in a simple way?\n\nNow write YOUR prompt about YOUR actual homework or a school topic:",
+                minLength: 50,
+                followUp: {
+                  instruction: "You ran it? Awesome! Let's compare it to your lazy prompt:",
+                  questions: [
+                    {
+                      question: "How much better was this answer compared to Level 1?",
+                      options: [
+                        "Way better! The AI actually helped this time",
+                        "A little better, but still not exactly what I needed",
+                        "About the same, honestly",
+                        "Worse — the AI went off in a weird direction",
+                      ],
+                      insight: {
+                        0: "See the difference? You told the AI what subject, what topic, and what confused you — and it actually helped! But here's a secret: we can make it even BETTER with some organization tricks in Level 3.",
+                        1: "Progress! The AI did better because it had more info. But notice — did it organize the answer the way YOU wanted? Or did it just dump a bunch of information? We'll fix that next level.",
+                        2: "Hmm. Look at your prompt again. Did you actually tell the AI what SPECIFIC thing you need help with? Adding words isn't the same as adding USEFUL information. Try to be super specific about what's confusing you.",
+                        3: "This sometimes happens when you add lots of details but they're all over the place. The AI gets confused the same way you would if someone told you five things at once. Organization matters — and that's exactly what Level 3 is about!",
+                      },
+                    },
+                    {
+                      question: "If you showed the AI's answer to your teacher, would they think YOU understood the topic?",
+                      options: ["Yes — the answer was clear and made sense", "Mostly — but some parts felt copied from a textbook", "No — it was too complicated or not specific enough"],
+                      insight: {
+                        0: "Great result! Now imagine: what if you could get that quality of answer EVERY single time? That's what the next levels teach you.",
+                        1: "That 'textbook feeling' happens because you didn't tell the AI HOW to explain it. You gave it the WHAT (your topic) but not the HOW (explain it simply, like I'm in 6th grade). We'll fix that!",
+                        2: "This usually means you need to tell the AI more about who YOU are. It doesn't know you're in 6th grade unless you say so! In the next level, you'll learn a trick that fixes this completely.",
+                      },
+                    },
+                  ],
+                },
+                completionMessage: "Way to go, {NAME}! 🙌 Adding details helps, but just throwing in more words isn't the whole answer. You're ready for the secret weapon — a simple framework that organizes your thinking. Level 3 is going to blow your mind! 🧠",
+              },
+            },
+          ],
+        },
+        {
+          id: "phase-3",
+          title: "Level 3 — The TASK Cheat Code",
+          icon: "🗝️",
+          blocks: [
+            {
+              type: "level-badge",
+              content: { level: 3, label: "ORGANIZED", color: "#22b573", description: "A simple formula that makes EVERY prompt better. Instantly." },
+            },
+            {
+              type: "previous-prompt",
+              content: { sourceGateId: "detail-attempt", label: "Here's what you wrote in Level 2 — look at it one more time" },
+            },
+            {
+              type: "text",
+              content: { heading: "Meet the TASK Framework 🗝️", body: "OK, here's the cheat code. There are four things you should include every time you talk to AI. We call it TASK — because each letter stands for one of those four things. Once you know this, you'll write better prompts than most adults. Seriously." },
+            },
+            { type: "task-framework", content: {} },
+            {
+              type: "text",
+              content: { body: "Think of TASK like a recipe. If you follow the recipe (include all four ingredients), you'll get a great result every time. Skip an ingredient? Your cake might taste weird. 🎂" },
+            },
+            {
+              type: "callout",
+              content: { icon: "👉", style: "action", heading: "Your Mission", body: "Rewrite your prompt using TASK. Start each section with the letter so you don't forget any. Here's an example to show you how:" },
+            },
+            {
+              type: "prompt-display",
+              content: {
+                prompt: "T: Explain how photosynthesis works.\nA: I'm a 6th grader writing a paragraph for science class.\nS: Give me a simple explanation I could use in my own paragraph — about 4-5 sentences, using words a kid would actually say.\nK: Don't use big science words I'd have to look up. Don't write the whole paragraph for me — just help me understand it so I can write it myself.",
+                style: "structured",
+                label: "EXAMPLE — Now write YOUR own!",
+              },
+            },
+            {
+              type: "exercise-gate",
+              content: {
+                id: "task-attempt",
+                instruction: "Your turn! Write a TASK prompt about anything you want help with (homework, a creative project, learning something new):",
+                freeText: true,
+                placeholder: "T: [What do you need the AI to do?]\nA: [Who are you? What grade? What's this for?]\nS: [How should the answer look? Long? Short? A list? Simple words?]\nK: [Any rules? Things to avoid? Special requirements?]",
+                minLength: 80,
+                requireLabels: ["T:", "A:", "S:", "K:"],
+                followUp: {
+                  instruction: "Run it and let's see the difference! 🔍",
+                  questions: [
+                    {
+                      question: "How did this compare to your Level 2 prompt?",
+                      options: ["SO much better — this actually gave me what I needed!", "Better — the answer was more organized and useful", "About the same — maybe I need to practice more"],
+                      insight: {
+                        0: "BOOM! 💥 That's the power of TASK! You didn't just give the AI more words — you gave it organized information. It's like the difference between throwing someone a pile of LEGO pieces vs. giving them a picture of what you want to build.",
+                        1: "Nice improvement! The organization is the key. When YOUR thinking is organized, the AI's answer is organized too. It's like a mirror — clear input = clear output.",
+                        2: "No worries — check your TASK sections. Is your 'T' really specific? Did your 'A' tell the AI who you are? Is your 'S' clear about what format you want? The more specific each section is, the better it works.",
+                      },
+                    },
+                    {
+                      question: "What was the biggest difference you noticed?",
+                      options: [
+                        "The answer was organized the way I wanted it",
+                        "It talked to me at MY level instead of being too complicated",
+                        "It followed my rules and didn't do stuff I didn't want",
+                        "It felt like the AI actually understood what I needed",
+                      ],
+                      insight: {
+                        0: "That's the 'S' (Structure) doing its job! When you tell AI how you want the answer organized, it listens. Lists, paragraphs, simple words — whatever you need.",
+                        1: "That's the 'A' (Audience) working perfectly! The AI didn't dumb it down randomly — it adjusted because YOU told it who you are. Imagine how useful this is for anything you're learning!",
+                        2: "That's the 'K' (Key Constraints) being awesome! Rules and limits actually HELP the AI give you better answers. Weird, right? But it's true!",
+                        3: "That's what happens when all four TASK pieces work together. The AI isn't smarter now — YOU gave it what it needed to help you properly. That's the whole game right there. 🎯",
+                      },
+                    },
+                  ],
+                },
+                completionMessage: "{NAME}, you crushed it! 🔥 You've got the TASK framework down — that puts you ahead of most adults who use AI. But there are two more power moves that take your prompts from great to AMAZING. Let's keep climbing!",
+              },
+            },
+          ],
+        },
+        {
+          id: "phase-4",
+          title: "Level 4 — Power Moves",
+          icon: "⚡",
+          blocks: [
+            {
+              type: "level-badge",
+              content: { level: 4, label: "POWER USER", color: "#8b5cf6", description: "Three secret upgrades that make AI work WAY harder for you." },
+            },
+            {
+              type: "previous-prompt",
+              content: { sourceGateId: "task-attempt", label: "Your Level 3 TASK prompt — nice work! Now let's supercharge it" },
+            },
+            {
+              type: "text",
+              content: { heading: "Three Power-Ups for Your Prompts", body: "TASK gives you a great foundation. But there are three extra tricks that make AI work even harder for you. Think of these as power-ups in a game — each one makes you stronger." },
+            },
+            {
+              type: "numbered-list",
+              content: {
+                heading: "The Three Power-Ups 🎮",
+                items: [
+                  { title: "🎭 Give the AI a Role", body: "Tell the AI to BE someone specific. Instead of just asking a question, say something like \"Act like a patient science tutor who explains things to middle schoolers\" or \"Pretend you're a friendly coach helping me practice.\" This changes how the AI talks to you — it's like giving it a costume to wear!" },
+                  { title: "📋 Describe Exactly What You Want Back", body: "Don't just ask for \"help\" — describe what the finished answer should look like. Want a list of 5 things? Say so. Want it in simple sentences? Say that. Want a table or a step-by-step guide? Ask for it! It's like ordering food: \"I want a pepperoni pizza with extra cheese, thin crust\" gets you exactly what you want. Just saying \"food\" doesn't." },
+                  { title: "🔍 Ask the AI to Double-Check Itself", body: "Here's the coolest trick: ask the AI to find problems with its own answer BEFORE it gives it to you. You can say things like \"After you write your answer, check if anything is confusing or if you made any mistakes, and fix them.\" It's like asking someone to proofread their own work. The AI actually does this, and it makes the answer way better!" },
+                ],
+              },
+            },
+            {
+              type: "callout",
+              content: { icon: "👉", style: "action", heading: "Your Mission", body: "Take your Level 3 TASK prompt and upgrade it with all three power-ups. Here's what a power-up prompt looks like:" },
+            },
+            {
+              type: "prompt-display",
+              content: {
+                prompt: "Act like a patient, encouraging science tutor who is great at explaining things to 6th graders.\n\nT: Help me understand how photosynthesis works so I can write a paragraph about it.\nA: I'm in 6th grade and I learn best with comparisons to everyday things (like cooking or building).\nS: Give me:\n  1. A simple 2-sentence explanation\n  2. One fun comparison that makes it easy to remember\n  3. Three key vocabulary words with kid-friendly definitions\n  4. A starter sentence I could use to begin my paragraph\nK: Use words a 6th grader would actually know. Don't write my whole paragraph — I need to do that myself. Keep the total response under 200 words.\n\nBefore giving me your answer, double-check:\n- Is anything confusing or too complicated for a 6th grader?\n- Did you accidentally use any hard science words without explaining them?\n- Is the comparison actually helpful, or is it confusing?\nFix any problems before showing me the final version.",
+                style: "strategic",
+                label: "EXAMPLE — Power-Up Prompt",
+              },
+            },
+            {
+              type: "exercise-gate",
+              content: {
+                id: "operator-attempt",
+                instruction: "Write your powered-up prompt! Include your TASK labels PLUS the three power-ups (role, exact format, self-check):",
+                freeText: true,
+                placeholder: "Start with a role: Act like a...\n\nT: [Your task]\nA: [About you]\nS: [Exactly what you want back — be specific about the format!]\nK: [Your rules and limits]\n\nBefore giving your answer, check for:\n- [Thing to double-check]\n- [Another thing to verify]\nFix any issues before showing me the final answer.",
+                minLength: 120,
+                followUp: {
+                  instruction: "Moment of truth! Compare this answer to your Level 1 answer from way back when:",
+                  questions: [
+                    {
+                      question: "Did the AI actually check its own work? Could you tell?",
+                      options: ["Yes! It was obvious the answer was more careful and polished", "I think so — fewer mistakes and clearer explanations", "Not really — it seemed about the same"],
+                      insight: {
+                        0: "That's the self-check power-up doing its thing! When you ask AI to review its own work, it catches mistakes and fixes unclear parts. It's like having a built-in editor. Most people don't know AI can do this!",
+                        1: "Good eye! The self-check makes the AI more careful. The more specific your check instructions are (like \"make sure every vocabulary word has a definition\"), the more the AI will catch.",
+                        2: "Try making your self-check instructions more specific. Instead of \"check for mistakes,\" try something like \"make sure every step is something a 6th grader can actually do\" or \"check that you didn't use any words a kid wouldn't know.\" The more specific, the better!",
+                      },
+                    },
+                    {
+                      question: "Think about your Level 1 answer vs. this Level 4 answer. What's the biggest difference?",
+                      options: ["It's like a completely different AI — so much better!", "The answer actually fits exactly what I need now", "The AI felt like a helpful tutor instead of a random website", "All of the above!"],
+                      insight: {
+                        0: "Here's the wild part: it IS the same AI! The technology didn't change between Level 1 and Level 4. The only thing that changed was how you talked to it. That's the whole point — YOU are the difference maker.",
+                        1: "That's what happens when you're specific about what you want. Instead of the AI guessing, it KNOWS. And it delivers exactly that. You're basically a prompt engineer now!",
+                        2: "The role assignment did that! When you tell AI to act like a tutor, it adopts that personality. It becomes more patient, more encouraging, and explains things at your level. It's like a superpower!",
+                        3: "YES! That's the complete transformation. You went from a 5-word wish to a structured, specific, self-checking prompt. And the AI went from useless to incredibly helpful. YOU made that happen. 🎉",
+                      },
+                    },
+                  ],
+                },
+                completionMessage: "{NAME}, you're officially a power user! ⚡ Look how far you've come from \"Help me with my homework.\" One final challenge — can you do everything you just learned WITHOUT the training wheels? Let's find out! 🏆",
+              },
+            },
+          ],
+        },
+        {
+          id: "phase-5",
+          title: "Level 5 — The Final Boss",
+          icon: "🏆",
+          blocks: [
+            {
+              type: "level-badge",
+              content: { level: 5, label: "AI BOSS", color: "#dc2626", description: "Write a pro-level prompt with no labels, no hints. Just pure skill." },
+            },
+            {
+              type: "previous-prompt",
+              content: { sourceGateId: "operator-attempt", label: "Your Level 4 power prompt — use it as your guide" },
+            },
+            {
+              type: "text",
+              content: { heading: "Boss Level: No Labels, No Hints", body: "Here's your final test. You've been using labels like \"T:\" and \"A:\" and \"S:\" and \"K:\" to organize your prompts. That's great for learning! But real AI pros don't need labels. They just naturally include all those elements in a smooth, natural message — like they're talking to a real person." },
+            },
+            {
+              type: "callout",
+              content: { icon: "🏆", style: "framework", heading: "The Challenge", body: "Rewrite your Level 4 prompt, but remove ALL the labels. No \"T:\" or \"A:\" or \"S:\" or \"K:\". No \"Before giving your answer\" headers. Just write it as one smooth message that still includes everything — the role, the task, who you are, what you want back, your rules, and the self-check. If someone read it, it should sound like a natural message, not a fill-in-the-blank form." },
+            },
+            {
+              type: "exercise-gate",
+              content: {
+                id: "mastery-attempt",
+                instruction: "Write your clean, label-free prompt. Everything from Level 4 should still be in there — it should just flow naturally!",
+                freeText: true,
+                placeholder: "Write a smooth, natural prompt that includes a role, your task, who you are, how you want the answer formatted, your rules, and a self-check — all without any labels or section headers. Make it sound like you're talking to a helpful person.",
+                minLength: 100,
+                followUp: {
+                  instruction: "You did it! Last question — this one's important:",
+                  questions: [
+                    {
+                      question: "Think back to Level 1 when you typed \"Help me with my homework.\" Now look at what you just wrote. What actually changed?",
+                      options: [
+                        "I learned how to think before I type",
+                        "I figured out that AI needs details to be helpful",
+                        "I realized I'M the one who controls how good AI is",
+                        "All of these — my whole approach changed!",
+                      ],
+                      insight: {
+                        0: "THAT'S the real skill you learned today. Not \"AI tricks\" — but a way of thinking clearly about what you need before you ask for it. This works everywhere: with AI, with teachers, with teammates, with anyone. Clear thinking = clear communication = great results.",
+                        1: "Exactly right! And not just any details — the RIGHT details, organized in a way the AI can use. You learned that \"more words\" isn't the answer. \"Better organized words\" is the answer.",
+                        2: "Boom. That's the most important lesson. The AI was always capable of giving you that Level 5 answer. It was waiting for YOU to get clear enough to unlock it. You are the key, not the AI.",
+                        3: "That's the complete picture! You didn't just learn to write better prompts — you learned to THINK better. And that's a skill that will help you with way more than just AI. 🌟",
+                      },
+                    },
+                  ],
+                },
+                completionMessage: "{NAME}, YOU DID IT! 🎉 You've completed The Prompt Ladder! You just learned how to Think WITH AI — not just ask it questions. That's a superpower most people don't have. Be proud of yourself!",
+              },
+            },
+            {
+              type: "text",
+              content: { heading: "What You Actually Learned Today", body: "This wasn't really about typing words into an AI tool. It was about learning to think clearly and communicate well. Here's what you can take with you:" },
+            },
+            {
+              type: "cards",
+              content: {
+                cards: [
+                  { icon: "🧠", title: "Think First, Type Second", body: "The quality of your AI answer depends on what you type BEFORE you hit Enter. A few extra seconds of thinking saves tons of time." },
+                  { icon: "🎯", title: "Be Specific, Not Just Long", body: "More words ≠ better prompt. The right details, organized clearly, beat a wall of text every time." },
+                  { icon: "🗝️", title: "Use TASK Every Time", body: "Task, Audience, Structure, Key Constraints. Four simple pieces that turn any prompt from meh to amazing." },
+                  { icon: "🎭", title: "Give AI a Role", body: "When you tell AI who to be, it changes how it talks to you. A tutor, a coach, a friend — pick the right role for what you need." },
+                  { icon: "🔍", title: "Ask AI to Check Its Work", body: "AI can find and fix its own mistakes if you ask it to. This one trick makes every answer better — and most people don't know about it." },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    };
+
+    // ============================================================
+    // BLOCK COMPONENTS
+    // ============================================================
+
+    function TextBlock({ content }) {
+      return (
+        <div className="block-text">
+          {content.heading && <h3>{content.heading}</h3>}
+          <p>{content.body}</p>
+        </div>
+      );
+    }
+
+    function CalloutBlock({ content }) {
+      return (
+        <div className={`block-callout style-${content.style || "insight"}`}>
+          <div className="callout-header">
+            <span className="callout-icon">{content.icon}</span>
+            <span className="callout-heading">{content.heading}</span>
+          </div>
+          <p className="callout-body">{content.body}</p>
+        </div>
+      );
+    }
+
+    function NumberedListBlock({ content }) {
+      return (
+        <div className="block-numbered">
+          {content.heading && <h3>{content.heading}</h3>}
+          {content.items.map((item, i) => (
+            <div key={i} className="numbered-item">
+              <div className="numbered-circle">{i + 1}</div>
+              <div className="numbered-content">
+                <h4>{item.title}</h4>
+                <p>{item.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function CardsBlock({ content }) {
+      return (
+        <div className="block-cards">
+          {content.cards.map((card, i) => (
+            <div key={i} className="content-card">
+              <div className="card-icon">{card.icon}</div>
+              <div className="card-title">{card.title}</div>
+              <div className="card-body">{card.body}</div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function LevelBadge({ content }) {
+      return (
+        <div className="level-badge">
+          <div className="level-number" style={{ background: content.color }}>{content.level}</div>
+          <div className="level-info">
+            <div className="level-tag" style={{ color: content.color }}>LEVEL {content.level} — {content.label}</div>
+            <div className="level-desc">{content.description}</div>
+          </div>
+        </div>
+      );
+    }
+
+    function PromptDisplay({ content }) {
+      const [copied, setCopied] = useState(false);
+      const handleCopy = () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(content.prompt).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          });
+        }
+      };
+      return (
+        <div className={`prompt-display ${content.style || ""}`}>
+          {content.label && <div className="prompt-label">{content.label}</div>}
+          <button className="prompt-copy-btn" onClick={handleCopy}>{copied ? "Copied ✓" : "Copy"}</button>
+          <div className="prompt-text">{content.prompt}</div>
+        </div>
+      );
+    }
+
+    function TaskFramework() {
+      const letters = [
+        { char: "T", name: "Task", desc: "What do you want the AI to do? Be really specific!" },
+        { char: "A", name: "Audience", desc: "Who are you? Your age, grade, what you're working on — this stuff matters!" },
+        { char: "S", name: "Structure", desc: "How should the answer look? A list? Paragraphs? Short and simple?" },
+        { char: "K", name: "Key Constraints", desc: "Your rules! How long, what to avoid, what level of language to use." },
+      ];
+      return (
+        <div className="task-framework">
+          <div className="task-title">🗝️ The TASK Framework</div>
+          <div className="task-subtitle">Four things to include in every prompt. Remember the letters: T-A-S-K!</div>
+          <div className="task-grid">
+            {letters.map((l) => (
+              <div key={l.char} className="task-letter">
+                <div className="task-letter-char">{l.char}</div>
+                <div className="task-letter-content">
+                  <h4>{l.name}</h4>
+                  <p>{l.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function LadderVisual() {
+      const levels = [
+        { num: 1, name: "Beginner", desc: "The lazy prompt — hoping for the best", color: "#8a9bb0" },
+        { num: 2, name: "Details", desc: "Adding info — but is it organized?", color: "#e8913a" },
+        { num: 3, name: "Organized", desc: "Using the TASK cheat code", color: "#22b573" },
+        { num: 4, name: "Power User", desc: "Roles + formats + self-checking", color: "#8b5cf6" },
+        { num: 5, name: "AI Boss", desc: "All the skills, no training wheels!", color: "#dc2626" },
+      ];
+      return (
+        <div className="ladder-visual">
+          <div className="ladder-title">🎮 The Prompt Ladder — Five Levels to Climb!</div>
+          <div className="ladder-levels">
+            {levels.map((l) => (
+              <div key={l.num} className="ladder-level">
+                <div className="ladder-num" style={{ background: l.color }}>{l.num}</div>
+                <div className="ladder-level-info">
+                  <div className="ladder-level-name">{l.name}</div>
+                  <div className="ladder-level-desc">{l.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function ExerciseGate({ content, onComplete, onSave, playerName }) {
+      const [freeTextValue, setFreeTextValue] = useState("");
+      const [freeTextSubmitted, setFreeTextSubmitted] = useState(false);
+      const [copied, setCopied] = useState(false);
+      const [answers, setAnswers] = useState({});
+      const [followUpAnswers, setFollowUpAnswers] = useState({});
+      const [completed, setCompleted] = useState(false);
+
+      // Helper to personalize any text with player name
+      const personalize = (text) => {
+        if (!text) return text;
+        if (playerName) {
+          return text.replace(/\{NAME\}/g, playerName);
+        }
+        // No name: clean up patterns like "{NAME}, " or ", {NAME}" or "{NAME} "
+        return text
+          .replace(/\{NAME\}, /g, "")
+          .replace(/, \{NAME\}/g, "")
+          .replace(/\{NAME\} /g, "")
+          .replace(/\{NAME\}/g, "");
+      };
+
+      const questions = content.questions || [];
+      const followUpQuestions = content.followUp?.questions || [];
+      const hasFreeText = content.freeText;
+      const needsFreeTextFirst = hasFreeText && !freeTextSubmitted;
+      const meetsMinLength = !content.minLength || freeTextValue.length >= content.minLength;
+      const hasLabelIssues = content.requireLabels
+        ? content.requireLabels.some((label) => !freeTextValue.includes(label))
+        : false;
+      const canSubmitText = meetsMinLength && !hasLabelIssues;
+
+      const handleSubmitText = () => {
+        if (canSubmitText) {
+          setFreeTextSubmitted(true);
+          if (onSave) onSave(content.id, freeTextValue);
+        }
+      };
+
+      const handleCopyPrompt = () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(freeTextValue).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          });
+        }
+      };
+
+      const activeQuestions = freeTextSubmitted && content.followUp ? followUpQuestions : questions;
+      const activeAnswers = freeTextSubmitted && content.followUp ? followUpAnswers : answers;
+      const setActiveAnswers = freeTextSubmitted && content.followUp ? setFollowUpAnswers : setAnswers;
+      const allQuestionsAnswered = activeQuestions.length > 0 && Object.keys(activeAnswers).length === activeQuestions.length;
+
+      useEffect(() => {
+        if (allQuestionsAnswered && !completed) {
+          setCompleted(true);
+          if (onComplete) setTimeout(() => onComplete(content.id), 400);
+        }
+      }, [allQuestionsAnswered, completed]);
+
+      const handleSelect = (qIndex, oIndex) => {
+        if (activeAnswers[qIndex] !== undefined) return;
+        setActiveAnswers((prev) => ({ ...prev, [qIndex]: oIndex }));
+      };
+
+      return (
+        <div className={`exercise-gate ${completed ? "completed" : ""}`}>
+          <div className="gate-instruction">
+            {needsFreeTextFirst ? content.instruction : (content.followUp?.instruction || content.instruction)}
+          </div>
+
+          {hasFreeText && !freeTextSubmitted && (
+            <>
+              <textarea
+                className="gate-textarea"
+                placeholder={content.placeholder}
+                value={freeTextValue}
+                onChange={(e) => setFreeTextValue(e.target.value)}
+              />
+              <div className={`gate-char-count ${freeTextValue.length < (content.minLength || 0) ? "short" : ""}`}>
+                {freeTextValue.length} characters
+                {content.minLength ? ` (need at least ${content.minLength})` : ""}
+                {content.requireLabels && hasLabelIssues ? (
+                  <span style={{ display: "block", color: "#e04545", marginTop: 4, fontFamily: "var(--f-body)" }}>
+                    Don't forget all the TASK labels: {content.requireLabels.join(", ")}
+                  </span>
+                ) : null}
+              </div>
+              <div className="gate-submit-row">
+                <button className="gate-submit-btn" disabled={!canSubmitText} onClick={handleSubmitText}>
+                  Done! I wrote it and tested it →
+                </button>
+              </div>
+            </>
+          )}
+
+          {hasFreeText && freeTextSubmitted && (
+            <>
+              <div className="gate-submitted-prompt">
+                <div className="gate-submitted-label"><span className="label-dot"></span> Your Prompt</div>
+                <button className="gate-submitted-copy" onClick={handleCopyPrompt}>{copied ? "Copied ✓" : "Copy"}</button>
+                <div className="gate-submitted-text">{freeTextValue}</div>
+              </div>
+              <div className="gate-copy-nudge">↑ Copy your prompt and paste it into your AI tool, then answer the questions below!</div>
+            </>
+          )}
+
+          {(!needsFreeTextFirst) && activeQuestions.map((q, qi) => (
+            <div key={qi} className="gate-question">
+              <div className="gate-q-text">{q.question}</div>
+              <div className="gate-options">
+                {q.options.map((opt, oi) => (
+                  <button key={oi} className={`gate-option ${activeAnswers[qi] === oi ? "selected" : ""}`} onClick={() => handleSelect(qi, oi)}>
+                    <span className="gate-option-dot" />
+                    <span>{opt}</span>
+                  </button>
+                ))}
+              </div>
+              {activeAnswers[qi] !== undefined && q.insight && (
+                <div className="gate-insight">{personalize(q.insight[activeAnswers[qi]])}</div>
+              )}
+            </div>
+          ))}
+
+          {completed && content.completionMessage && (
+            <div className="gate-completion"><span>✅</span><span>{personalize(content.completionMessage)}</span></div>
+          )}
+        </div>
+      );
+    }
+
+    function PreviousPrompt({ content, savedPrompts }) {
+      const [copied, setCopied] = useState(false);
+      const promptText = savedPrompts && savedPrompts[content.sourceGateId];
+      const handleCopy = () => {
+        if (promptText && navigator.clipboard) {
+          navigator.clipboard.writeText(promptText).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          });
+        }
+      };
+      return (
+        <div className="previous-prompt-block">
+          <div className="previous-prompt-header">
+            <span className="previous-prompt-header-icon">📝</span>
+            <span className="previous-prompt-header-text">{content.label || "Your prompt from the previous level"}</span>
+          </div>
+          {promptText ? (
+            <div className="previous-prompt-body">
+              <button className="prompt-copy-btn" onClick={handleCopy}>{copied ? "Copied ✓" : "Copy"}</button>
+              <div className="prompt-text">{promptText}</div>
+            </div>
+          ) : (
+            <div className="previous-prompt-empty">Your prompt will show up here after you finish the previous level!</div>
+          )}
+        </div>
+      );
+    }
+
+    // ============================================================
+    // AI BOSS BADGE (SVG Artwork)
+    // ============================================================
+    function AIBossBadge() {
+      return (
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style={{ width: "100%", height: "100%" }}>
+          <defs>
+            <linearGradient id="badgeGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#f5d76e" />
+              <stop offset="50%" stopColor="#d4a853" />
+              <stop offset="100%" stopColor="#c49132" />
+            </linearGradient>
+            <linearGradient id="badgeCenter" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#2d3a8c" />
+              <stop offset="50%" stopColor="#4a5bbf" />
+              <stop offset="100%" stopColor="#2d3a8c" />
+            </linearGradient>
+            <linearGradient id="badgeOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ff8a50" />
+              <stop offset="100%" stopColor="#ff5722" />
+            </linearGradient>
+            <linearGradient id="badgePurple" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#a78bfa" />
+              <stop offset="100%" stopColor="#7c3aed" />
+            </linearGradient>
+            <filter id="badgeShadow">
+              <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#000" floodOpacity="0.15" />
+            </filter>
+            <filter id="innerGlow">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur" />
+              <feFlood floodColor="#f5d76e" floodOpacity="0.3" />
+              <feComposite in2="blur" operator="in" />
+              <feMerge>
+                <feMergeNode />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          {/* Star burst background */}
+          {[...Array(12)].map((_, i) => (
+            <polygon key={i}
+              points="100,20 106,80 100,75 94,80"
+              fill="url(#badgeGold)" opacity="0.3"
+              transform={`rotate(${i * 30}, 100, 100)`}
+            />
+          ))}
+
+          {/* Outer ring */}
+          <circle cx="100" cy="100" r="85" fill="none" stroke="url(#badgeGold)" strokeWidth="6" filter="url(#badgeShadow)" />
+          <circle cx="100" cy="100" r="79" fill="none" stroke="url(#badgeGold)" strokeWidth="1.5" opacity="0.5" />
+
+          {/* Notched edge detail */}
+          {[...Array(36)].map((_, i) => (
+            <circle key={i}
+              cx={100 + 82 * Math.cos((i * 10) * Math.PI / 180)}
+              cy={100 + 82 * Math.sin((i * 10) * Math.PI / 180)}
+              r="2.5" fill="url(#badgeGold)" opacity="0.6"
+            />
+          ))}
+
+          {/* Inner circle background */}
+          <circle cx="100" cy="100" r="72" fill="url(#badgeCenter)" filter="url(#innerGlow)" />
+
+          {/* Circuit pattern decorations */}
+          <circle cx="100" cy="100" r="62" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" strokeDasharray="4 6" />
+          <circle cx="100" cy="100" r="52" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="0.5" />
+
+          {/* Neural network nodes */}
+          {[[60,55],[140,55],[55,100],[145,100],[60,145],[140,145],[100,40],[100,160]].map(([cx,cy], i) => (
+            <circle key={i} cx={cx} cy={cy} r="2" fill="rgba(255,255,255,0.15)" />
+          ))}
+          {/* Neural lines */}
+          <line x1="60" y1="55" x2="100" y2="40" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
+          <line x1="140" y1="55" x2="100" y2="40" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
+          <line x1="55" y1="100" x2="60" y2="55" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
+          <line x1="145" y1="100" x2="140" y2="55" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
+          <line x1="60" y1="145" x2="55" y2="100" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
+          <line x1="140" y1="145" x2="145" y2="100" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
+
+          {/* Brain / AI icon */}
+          <g transform="translate(100, 78)" textAnchor="middle">
+            {/* Stylized brain shape */}
+            <path d="M-18,-12 C-18,-22 -8,-28 0,-28 C8,-28 18,-22 18,-12 C24,-10 28,-4 28,4 C28,12 24,18 18,20 C16,26 8,30 0,30 C-8,30 -16,26 -18,20 C-24,18 -28,12 -28,4 C-28,-4 -24,-10 -18,-12Z"
+              fill="none" stroke="url(#badgeOrange)" strokeWidth="2.5" opacity="0.9" />
+            {/* Brain center line */}
+            <line x1="0" y1="-26" x2="0" y2="28" stroke="url(#badgePurple)" strokeWidth="1.5" opacity="0.5" />
+            {/* Brain folds left */}
+            <path d="M-2,-8 C-10,-8 -16,-2 -16,4" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M-2,4 C-8,4 -14,10 -14,16" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeLinecap="round" />
+            {/* Brain folds right */}
+            <path d="M2,-8 C10,-8 16,-2 16,4" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M2,4 C8,4 14,10 14,16" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" strokeLinecap="round" />
+            {/* Spark / lightning bolt */}
+            <path d="M-4,-18 L2,-6 L-2,-6 L4,6" fill="none" stroke="#f5d76e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+
+          {/* "AI BOSS" text */}
+          <text x="100" y="128" textAnchor="middle" fontFamily="'Baloo 2', sans-serif" fontSize="22" fontWeight="800" fill="white" letterSpacing="2">
+            AI BOSS
+          </text>
+
+          {/* Stars */}
+          {[-30, 0, 30].map((offset, i) => (
+            <g key={i} transform={`translate(${100 + offset}, 145)`}>
+              <polygon points="0,-6 1.5,-2 6,-2 2.5,1 4,5.5 0,3 -4,5.5 -2.5,1 -6,-2 -1.5,-2" fill="#f5d76e" opacity="0.9" />
+            </g>
+          ))}
+
+          {/* Bottom banner */}
+          <path d="M40,164 L50,158 L150,158 L160,164 L155,170 L150,164 L50,164 L45,170 Z" fill="url(#badgeOrange)" opacity="0.85" />
+          <text x="100" y="166" textAnchor="middle" fontFamily="'JetBrains Mono', monospace" fontSize="7.5" fontWeight="600" fill="white" letterSpacing="1.5">
+            PROMPT LADDER
+          </text>
+
+          {/* Ribbon tails */}
+          <path d="M42,164 L32,180 L42,174 Z" fill="url(#badgeOrange)" opacity="0.65" />
+          <path d="M158,164 L168,180 L158,174 Z" fill="url(#badgeOrange)" opacity="0.65" />
+        </svg>
+      );
+    }
+
+    // ============================================================
+    // CORNER ORNAMENT SVG
+    // ============================================================
+    function CornerOrnament() {
+      return (
+        <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5,5 C5,5 5,30 5,50 C5,53 7,55 10,55 L55,55" fill="none" stroke="#d4a853" strokeWidth="2" />
+          <path d="M5,5 L20,5" fill="none" stroke="#d4a853" strokeWidth="2" />
+          <path d="M5,5 L5,20" fill="none" stroke="#d4a853" strokeWidth="2" />
+          <circle cx="5" cy="5" r="3" fill="#d4a853" />
+          <path d="M15,15 C15,15 15,35 15,45 L45,45" fill="none" stroke="#d4a853" strokeWidth="1" opacity="0.4" />
+          <circle cx="15" cy="15" r="2" fill="#d4a853" opacity="0.4" />
+        </svg>
+      );
+    }
+
+    // ============================================================
+    // CONFETTI EFFECT
+    // ============================================================
+    function ConfettiEffect({ show }) {
+      const [pieces, setPieces] = useState([]);
+      useEffect(() => {
+        if (!show) return;
+        const colors = ['#ff6b2b','#8b5cf6','#22b573','#f59e0b','#ec4899','#14b8a6','#2d3a8c','#dc2626'];
+        const newPieces = [];
+        for (let i = 0; i < 60; i++) {
+          newPieces.push({
+            id: i,
+            left: Math.random() * 100,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            delay: Math.random() * 2,
+            duration: 2 + Math.random() * 3,
+            size: 6 + Math.random() * 10,
+            rotation: Math.random() * 360,
+          });
+        }
+        setPieces(newPieces);
+        const timer = setTimeout(() => setPieces([]), 5000);
+        return () => clearTimeout(timer);
+      }, [show]);
+
+      if (pieces.length === 0) return null;
+      return (
+        <div className="cert-confetti">
+          {pieces.map((p) => (
+            <div key={p.id} className="confetti-piece" style={{
+              left: `${p.left}%`,
+              width: p.size,
+              height: p.size * 0.6,
+              background: p.color,
+              borderRadius: Math.random() > 0.5 ? '50%' : '2px',
+              animationDuration: `${p.duration}s`,
+              animationDelay: `${p.delay}s`,
+              transform: `rotate(${p.rotation}deg)`,
+            }} />
+          ))}
+        </div>
+      );
+    }
+
+    // ============================================================
+    // CERTIFICATE COMPONENT
+    // ============================================================
+    function Certificate({ playerName }) {
+      const [name, setName] = useState(playerName || "");
+      const [showConfetti, setShowConfetti] = useState(true);
+      const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+      // Sync if playerName changes
+      useEffect(() => {
+        if (playerName && !name) setName(playerName);
+      }, [playerName]);
+
+      const skills = [
+        { label: "TASK Framework", bg: "#eef2ff", color: "#4a5bbf" },
+        { label: "Role Assignment", bg: "#fef3e2", color: "#cc5520" },
+        { label: "Self-Checking", bg: "#ecfdf5", color: "#16a34a" },
+        { label: "Structured Thinking", bg: "#faf5ff", color: "#7c3aed" },
+        { label: "AI Communication", bg: "#fff1f2", color: "#dc2626" },
+      ];
+
+      const handlePrint = () => { window.print(); };
+
+      const handleDownloadPDF = () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
+        const w = doc.internal.pageSize.getWidth();
+        const h = doc.internal.pageSize.getHeight();
+        const cx = w / 2;
+
+        // Background
+        doc.setFillColor(255, 253, 248);
+        doc.rect(0, 0, w, h, "F");
+
+        // Gold border (double line)
+        doc.setDrawColor(212, 168, 83);
+        doc.setLineWidth(4);
+        doc.roundedRect(24, 24, w - 48, h - 48, 12, 12, "S");
+        doc.setLineWidth(1.5);
+        doc.roundedRect(32, 32, w - 64, h - 64, 8, 8, "S");
+
+        // Corner dots
+        const corners = [[44,44],[w-44,44],[44,h-44],[w-44,h-44]];
+        doc.setFillColor(212, 168, 83);
+        corners.forEach(([x, y]) => doc.circle(x, y, 4, "F"));
+
+        // Diagonal line pattern (subtle)
+        doc.setDrawColor(212, 168, 83);
+        doc.setLineWidth(0.15);
+        for (let i = 0; i < w + h; i += 40) {
+          doc.line(i, 0, i - h, h);
+        }
+
+        // Inner white area
+        doc.setFillColor(255, 253, 248);
+        doc.roundedRect(52, 52, w - 104, h - 104, 6, 6, "F");
+
+        // Brand
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(184, 150, 64);
+        doc.text("CYBERPLEXAI", cx, 82, { align: "center" });
+
+        // Certificate of Completion
+        doc.setFontSize(12);
+        doc.setTextColor(138, 112, 64);
+        doc.text("CERTIFICATE OF COMPLETION", cx, 104, { align: "center" });
+
+        // Decorative line
+        doc.setDrawColor(212, 168, 83);
+        doc.setLineWidth(1);
+        doc.line(cx - 100, 114, cx + 100, 114);
+
+        // Course title
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(32);
+        doc.setTextColor(45, 58, 140);
+        doc.text("The Prompt Ladder", cx, 150, { align: "center" });
+
+        // Subtitle
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(14);
+        doc.setTextColor(255, 107, 43);
+        doc.text("Junior Edition — AI Boss Level Achieved", cx, 174, { align: "center" });
+
+        // --- BADGE (drawn with jsPDF shapes) ---
+        const badgeCx = cx;
+        const badgeCy = 240;
+        const badgeR = 48;
+
+        // Badge outer ring
+        doc.setDrawColor(212, 168, 83);
+        doc.setLineWidth(4);
+        doc.circle(badgeCx, badgeCy, badgeR, "S");
+        doc.setLineWidth(1);
+        doc.circle(badgeCx, badgeCy, badgeR - 5, "S");
+
+        // Badge fill
+        doc.setFillColor(45, 58, 140);
+        doc.circle(badgeCx, badgeCy, badgeR - 8, "F");
+
+        // Star decorations around badge
+        doc.setFillColor(212, 168, 83);
+        for (let i = 0; i < 12; i++) {
+          const angle = (i * 30) * Math.PI / 180;
+          const sx = badgeCx + (badgeR + 6) * Math.cos(angle);
+          const sy = badgeCy + (badgeR + 6) * Math.sin(angle);
+          doc.circle(sx, sy, 2, "F");
+        }
+
+        // Brain/AI icon (simplified lightning bolt)
+        doc.setDrawColor(255, 165, 80);
+        doc.setLineWidth(2.5);
+        doc.line(badgeCx - 6, badgeCy - 18, badgeCx + 2, badgeCy - 4);
+        doc.line(badgeCx + 2, badgeCy - 4, badgeCx - 3, badgeCy - 4);
+        doc.line(badgeCx - 3, badgeCy - 4, badgeCx + 6, badgeCy + 10);
+
+        // Brain outline (simplified)
+        doc.setDrawColor(255, 138, 80);
+        doc.setLineWidth(1.8);
+        doc.circle(badgeCx - 8, badgeCy - 6, 14, "S");
+        doc.circle(badgeCx + 8, badgeCy - 6, 14, "S");
+
+        // "AI BOSS" text on badge
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.setTextColor(255, 255, 255);
+        doc.text("AI BOSS", badgeCx, badgeCy + 28, { align: "center" });
+
+        // Three stars below badge
+        doc.setFillColor(245, 215, 110);
+        [-20, 0, 20].forEach((offset) => {
+          const sx = badgeCx + offset;
+          const sy = badgeCy + 38;
+          // Simple star as small filled circle
+          doc.circle(sx, sy, 3, "F");
+        });
+
+        // Banner under badge
+        doc.setFillColor(255, 107, 43);
+        doc.roundedRect(badgeCx - 55, badgeCy + 46, 110, 18, 4, 4, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(255, 255, 255);
+        doc.text("PROMPT LADDER", badgeCx, badgeCy + 58, { align: "center" });
+
+        // --- "AWARDED TO" ---
+        const nameY = 330;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(184, 150, 64);
+        doc.text("AWARDED TO", cx, nameY, { align: "center" });
+
+        // Name
+        const displayName = name.trim() || "AI Boss";
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(30);
+        doc.setTextColor(45, 58, 140);
+        doc.text(displayName, cx, nameY + 34, { align: "center" });
+
+        // Name underline
+        const nameWidth = Math.min(doc.getTextWidth(displayName) + 40, 300);
+        doc.setDrawColor(212, 168, 83);
+        doc.setLineWidth(1);
+        doc.setLineDashPattern([4, 3], 0);
+        doc.line(cx - nameWidth/2, nameY + 42, cx + nameWidth/2, nameY + 42);
+        doc.setLineDashPattern([], 0);
+
+        // "Think WITH AI" tagline
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(13);
+        doc.setTextColor(255, 107, 43);
+        doc.text("You learned how to Think WITH AI!", cx, nameY + 66, { align: "center" });
+
+        // Skills chips
+        const skillLabels = ["TASK Framework", "Role Assignment", "Self-Checking", "Structured Thinking", "AI Communication"];
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(100, 100, 130);
+        const chipY = nameY + 88;
+        const chipText = skillLabels.join("  •  ");
+        doc.text(chipText, cx, chipY, { align: "center" });
+
+        // Date
+        doc.setFontSize(10);
+        doc.setTextColor(150, 150, 150);
+        doc.text(today, cx, chipY + 24, { align: "center" });
+
+        // Footer line
+        doc.setDrawColor(212, 168, 83);
+        doc.setLineWidth(0.5);
+        doc.line(100, h - 80, w - 100, h - 80);
+
+        // Footer: Issued By + Program
+        doc.setFontSize(8);
+        doc.setTextColor(184, 150, 64);
+        doc.text("ISSUED BY", w * 0.3, h - 58, { align: "center" });
+        doc.text("PROGRAM", w * 0.7, h - 58, { align: "center" });
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(100, 100, 120);
+        doc.text("CyberplexAI", w * 0.3, h - 68, { align: "center" });
+        doc.text("Prompt Ladder Program", w * 0.7, h - 68, { align: "center" });
+
+        // Signature lines
+        doc.setDrawColor(212, 168, 83);
+        doc.setLineWidth(0.8);
+        doc.line(w * 0.3 - 60, h - 72, w * 0.3 + 60, h - 72);
+        doc.line(w * 0.7 - 80, h - 72, w * 0.7 + 80, h - 72);
+
+        // Save
+        const fileName = name.trim()
+          ? `AI-Boss-Certificate-${name.trim().replace(/\s+/g, "-")}.pdf`
+          : "AI-Boss-Certificate.pdf";
+        doc.save(fileName);
+      };
+
+      return (
+        <>
+          <ConfettiEffect show={showConfetti} />
+          <div className="certificate-wrapper">
+            <div className="certificate">
+              {/* Corner ornaments */}
+              <div className="cert-corner cert-corner-tl"><CornerOrnament /></div>
+              <div className="cert-corner cert-corner-tr"><CornerOrnament /></div>
+              <div className="cert-corner cert-corner-bl"><CornerOrnament /></div>
+              <div className="cert-corner cert-corner-br"><CornerOrnament /></div>
+
+              <div className="cert-inner">
+                <div className="cert-brand">CYBERPLEXAI</div>
+                <div className="cert-header-text">Certificate of Completion</div>
+                <div className="cert-title">The Prompt Ladder</div>
+                <div className="cert-course-name">Junior Edition — AI Boss Level Achieved</div>
+
+                <div className="cert-badge-area">
+                  <div className="ai-boss-badge">
+                    <div className="badge-glow"></div>
+                    <AIBossBadge />
+                  </div>
+                </div>
+
+                <div className="cert-name-label">AWARDED TO</div>
+                {name ? (
+                  <div className="cert-name-input" style={{ borderBottom: "2px solid #d4a853", cursor: "default", fontSize: 28, fontFamily: "var(--f-heading)", color: "var(--c-primary)", padding: "4px 12px", display: "inline-block" }}>
+                    {name}
+                  </div>
+                ) : (
+                  <input
+                    className="cert-name-input"
+                    type="text"
+                    placeholder="Type your name here!"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                )}
+                <div style={{ marginTop: 12, marginBottom: 24 }}>
+                  <span style={{ fontFamily: "var(--f-heading)", fontSize: 17, color: "var(--c-forge)", fontWeight: 700 }}>
+                    You learned how to Think WITH AI! 🧠
+                  </span>
+                </div>
+
+                <div className="cert-skills-row">
+                  {skills.map((s, i) => (
+                    <span key={i} className="cert-skill-chip" style={{ background: s.bg, color: s.color }}>
+                      {s.label}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="cert-date">{today}</div>
+
+                <div className="cert-footer">
+                  <div className="cert-footer-col">
+                    <div className="cert-sig-line"></div>
+                    <div className="cert-sig-value">CyberplexAI</div>
+                    <div className="cert-sig-label">ISSUED BY</div>
+                  </div>
+                  <div className="cert-footer-col">
+                    <div className="cert-sig-line"></div>
+                    <div className="cert-sig-value">Prompt Ladder Program</div>
+                    <div className="cert-sig-label">PROGRAM</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="cert-download-row" style={{ display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
+              <button className="cert-download-btn" onClick={handleDownloadPDF}>
+                📥 Download PDF Certificate
+              </button>
+              <button className="cert-download-btn" onClick={handlePrint} style={{ background: "linear-gradient(135deg, #6b7280, #4b5563)" }}>
+                🖨️ Print Certificate
+              </button>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    function NameCollector({ content, playerName, onNameChange }) {
+      const [localName, setLocalName] = useState(playerName || "");
+      const [saved, setSaved] = useState(!!playerName);
+
+      const handleChange = (e) => {
+        const val = e.target.value;
+        setLocalName(val);
+        setSaved(false);
+      };
+
+      const handleBlur = () => {
+        if (localName.trim()) {
+          onNameChange(localName.trim());
+          setSaved(true);
+        }
+      };
+
+      const handleKeyDown = (e) => {
+        if (e.key === "Enter" && localName.trim()) {
+          onNameChange(localName.trim());
+          setSaved(true);
+          e.target.blur();
+        }
+      };
+
+      return (
+        <div className="name-collector">
+          <div className="name-collector-inner">
+            <div className="name-collector-icon">👋</div>
+            <div className="name-collector-heading">First, what's your name?</div>
+            <div className="name-collector-desc">
+              Type your first name below. We'll put it on your official AI Boss certificate when you finish all 5 levels!
+            </div>
+            <div className="name-collector-input-row">
+              <input
+                className="name-collector-input"
+                type="text"
+                placeholder="Your first name"
+                value={localName}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                onKeyDown={handleKeyDown}
+                maxLength={30}
+              />
+            </div>
+            {saved && localName.trim() && (
+              <div className="name-collector-saved">
+                ✅ Got it, {localName.trim()}! Your certificate is waiting at the top. Let's earn it!
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    const BLOCK_MAP = {
+      text: TextBlock,
+      callout: CalloutBlock,
+      "numbered-list": NumberedListBlock,
+      cards: CardsBlock,
+      "level-badge": LevelBadge,
+      "prompt-display": PromptDisplay,
+      "task-framework": TaskFramework,
+      "ladder-visual": LadderVisual,
+      "exercise-gate": ExerciseGate,
+      "previous-prompt": PreviousPrompt,
+      "name-collector": NameCollector,
+    };
+
+    // ============================================================
+    // MAIN APP
+    // ============================================================
+    function CoursePlayer() {
+      const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth > 900);
+      const [activeLesson, setActiveLesson] = useState(0);
+      const [visibleBlocks, setVisibleBlocks] = useState(new Set());
+      const [completedLessons, setCompletedLessons] = useState(new Set());
+      const [unlockedUpTo, setUnlockedUpTo] = useState(0);
+      const [completedGates, setCompletedGates] = useState(new Set());
+      const [savedPrompts, setSavedPrompts] = useState({});
+      const [playerName, setPlayerName] = useState("");
+      const blockRefs = useRef({});
+      const lessonRefs = useRef({});
+
+      const lessonGatesComplete = useCallback((lessonIndex) => {
+        const lesson = COURSE.lessons[lessonIndex];
+        const gates = lesson.blocks.filter((b) => b.type === "exercise-gate");
+        if (gates.length === 0) return true;
+        return gates.every((g) => completedGates.has(g.content.id));
+      }, [completedGates]);
+
+      useEffect(() => {
+        const handleScroll = () => {
+          let currentLesson = 0;
+          Object.entries(lessonRefs.current).forEach(([idx, el]) => {
+            if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) {
+              currentLesson = parseInt(idx);
+            }
+          });
+          setActiveLesson(currentLesson);
+
+          const newVisible = new Set(visibleBlocks);
+          Object.entries(blockRefs.current).forEach(([key, el]) => {
+            if (el && el.getBoundingClientRect().top < window.innerHeight * 0.85) {
+              newVisible.add(key);
+            }
+          });
+          if (newVisible.size !== visibleBlocks.size) setVisibleBlocks(newVisible);
+        };
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        handleScroll();
+        return () => window.removeEventListener("scroll", handleScroll);
+      }, [visibleBlocks.size]);
+
+      const scrollToLesson = useCallback((idx) => {
+        if (idx > unlockedUpTo) return;
+        const el = lessonRefs.current[idx];
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (window.innerWidth <= 900) setSidebarOpen(false);
+        }
+      }, [unlockedUpTo]);
+
+      const handleGateComplete = useCallback((gateId) => {
+        setCompletedGates((prev) => new Set([...prev, gateId]));
+      }, []);
+
+      const handleSavePrompt = useCallback((gateId, text) => {
+        setSavedPrompts((prev) => ({ ...prev, [gateId]: text }));
+      }, []);
+
+      const unlockNext = useCallback((currentIndex) => {
+        if (!lessonGatesComplete(currentIndex)) return;
+        const next = currentIndex + 1;
+        if (next < COURSE.lessons.length) {
+          setUnlockedUpTo((prev) => Math.max(prev, next));
+          setCompletedLessons((prev) => new Set([...prev, currentIndex]));
+          setTimeout(() => {
+            const el = lessonRefs.current[next];
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 100);
+        } else {
+          setCompletedLessons((prev) => new Set([...prev, currentIndex]));
+        }
+        if (window.innerWidth <= 900) setSidebarOpen(false);
+      }, [lessonGatesComplete]);
+
+      const isMobile = window.innerWidth <= 900;
+      const progressPercent = (completedLessons.size / COURSE.lessons.length) * 100;
+
+      return (
+        <div className="course-shell">
+          <aside className={`sidebar ${!sidebarOpen && !isMobile ? "collapsed" : ""} ${sidebarOpen && isMobile ? "open" : ""}`}>
+            <div className="sidebar-header">
+              <div className="sidebar-brand">CyberplexAI</div>
+              <div className="sidebar-course-title">{COURSE.title}</div>
+              <div className="sidebar-meta">
+                <span>{COURSE.estimatedTime}</span>
+                <span>{COURSE.lessons.length} levels</span>
+              </div>
+            </div>
+            <nav className="sidebar-nav">
+              {COURSE.lessons.map((lesson, i) => {
+                const isLocked = i > unlockedUpTo;
+                return (
+                  <div key={lesson.id}
+                    className={`nav-item ${i === activeLesson ? "active" : ""} ${completedLessons.has(i) ? "completed" : ""} ${isLocked ? "locked" : ""}`}
+                    onClick={() => !isLocked && scrollToLesson(i)}>
+                    <span className="nav-icon-wrap">{isLocked ? "🔒" : lesson.icon}</span>
+                    <span className="nav-label">{lesson.title}</span>
+                  </div>
+                );
+              })}
+            </nav>
+            <div className="sidebar-footer">
+              <div className="sidebar-progress-bar">
+                <div className="sidebar-progress-fill" style={{ width: `${progressPercent}%` }} />
+              </div>
+              {completedLessons.size} of {COURSE.lessons.length} levels complete
+            </div>
+          </aside>
+
+          <button
+            className={`sidebar-toggle ${!sidebarOpen ? "shifted" : ""} ${sidebarOpen && isMobile ? "sidebar-open" : ""}`}
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            style={isMobile && sidebarOpen ? { left: 280 } : undefined}>
+            {sidebarOpen ? "◀" : "▶"}
+          </button>
+
+          <div className={`top-progress ${!sidebarOpen ? "expanded" : ""}`}>
+            <div className="top-progress-fill" style={{ width: `${progressPercent}%` }} />
+          </div>
+
+          <main className={`main-content ${!sidebarOpen ? "expanded" : ""}`}>
+            <div className="course-hero">
+              <div className="hero-glow"></div>
+              <div className="hero-inner">
+                <div className="hero-icon">🎮</div>
+                <div className="hero-eyebrow">{COURSE.author}</div>
+                <h1 className="hero-title">{COURSE.title}</h1>
+                <p className="hero-subtitle">{COURSE.subtitle}</p>
+                <div className="hero-meta-row">
+                  <span className="hero-meta-item">⏱ {COURSE.estimatedTime}</span>
+                  <span className="hero-meta-item">🎮 {COURSE.lessons.length} levels</span>
+                  <span className="hero-meta-item">✍️ Hands-on practice</span>
+                </div>
+              </div>
+            </div>
+
+            {COURSE.lessons.map((lesson, li) => {
+              if (li > unlockedUpTo) return null;
+              const gatesComplete = lessonGatesComplete(li);
+              const isLastLesson = li === COURSE.lessons.length - 1;
+              return (
+                <section key={lesson.id} className="lesson-section lesson-enter"
+                  ref={(el) => (lessonRefs.current[li] = el)}>
+                  <div className="lesson-header">
+                    <div className="lesson-number">Level {li + 1}</div>
+                    <h2 className="lesson-title">{lesson.title}</h2>
+                    <div className="lesson-divider" />
+                  </div>
+                  {lesson.blocks.map((block, bi) => {
+                    const blockKey = `${li}-${bi}`;
+                    const BlockComponent = BLOCK_MAP[block.type];
+                    if (!BlockComponent) return null;
+                    const extraProps = block.type === "exercise-gate"
+                      ? { onComplete: handleGateComplete, onSave: handleSavePrompt, playerName: playerName }
+                      : block.type === "previous-prompt"
+                      ? { savedPrompts: savedPrompts }
+                      : block.type === "name-collector"
+                      ? { playerName: playerName, onNameChange: setPlayerName }
+                      : {};
+                    return (
+                      <div key={blockKey}
+                        className={`block-container ${visibleBlocks.has(blockKey) ? "visible" : ""}`}
+                        ref={(el) => (blockRefs.current[blockKey] = el)}>
+                        <BlockComponent content={block.content} {...extraProps} />
+                      </div>
+                    );
+                  })}
+                  <div className="lesson-continue-wrapper">
+                    {!isLastLesson ? (
+                      <>
+                        <button className="lesson-continue-btn" onClick={() => unlockNext(li)} disabled={!gatesComplete}>
+                          {gatesComplete
+                            ? <>{`Continue to ${COURSE.lessons[li + 1].title}`} <span className="continue-arrow">→</span></>
+                            : <>Finish the activity above to continue 🔒</>}
+                        </button>
+                        {!gatesComplete && <div className="gate-locked-msg">🔒 Complete all the activities in this level to unlock the next one!</div>}
+                      </>
+                    ) : (
+                      gatesComplete && (
+                        <div className="lesson-continue-finish" onClick={() => setCompletedLessons(prev => new Set([...prev, li]))}>
+                          <span>🏆</span> I'm Done — Complete The Prompt Ladder!
+                        </div>
+                      )
+                    )}
+                    <div className="lesson-end-divider" />
+                  </div>
+                </section>
+              );
+            })}
+
+            {completedLessons.has(COURSE.lessons.length - 1) && (
+              <>
+                <div className="course-complete">
+                  <div className="complete-icon">🏆</div>
+                  <h2 className="complete-heading">{playerName ? `${playerName}, You're` : "You're"} an AI Boss Now!</h2>
+                  <p className="complete-text">
+                    You just learned how to <strong>Think WITH AI</strong>, not just ask it questions! Great work!!!
+                  </p>
+                  <p className="complete-text" style={{ marginTop: 12 }}>
+                    The AI didn't get smarter — YOU got smarter at talking to it. The TASK framework, roles, and self-checking work with any AI tool, any topic, any time. Go use your new superpower on something real this week!
+                  </p>
+                </div>
+                <Certificate playerName={playerName} />
+              </>
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<CoursePlayer />);
+  </script>
+</body>
+</html>
